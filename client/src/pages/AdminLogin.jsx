@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import API_URL from "../services/api";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -8,20 +9,47 @@ const AdminLogin = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+
     setError("");
+    setLoading(true);
 
-    // Temporary Admin Credentials
-    if (adminId === "admin" && password === "Admin@123") {
-      // Save admin login state
-      localStorage.setItem("adminAuth", "true");
+    try {
+      const response = await fetch(`${API_URL}/api/admin/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          adminId,
+          password,
+        }),
+      });
 
-      // Redirect to Admin Dashboard
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Invalid Admin ID or Password");
+      }
+
+      // Save Admin JWT Token
+      localStorage.setItem("adminToken", data.token);
+
+      // Save Admin Information
+      localStorage.setItem("adminUser", JSON.stringify(data.admin));
+
+      // Remove old authentication system
+      localStorage.removeItem("adminAuth");
+
+      // Redirect to Dashboard
       navigate("/admin/dashboard", { replace: true });
-    } else {
-      setError("Invalid Admin ID or Password");
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -36,9 +64,7 @@ const AdminLogin = () => {
 
         <h1>Admin Login</h1>
 
-        <p>
-          Welcome to ShopSphere Admin Panel
-        </p>
+        <p>Welcome to ShopSphere Admin Panel</p>
 
         <form onSubmit={handleLogin}>
 
@@ -92,8 +118,9 @@ const AdminLogin = () => {
           <button
             type="submit"
             className="admin-login-button"
+            disabled={loading}
           >
-            Login to Dashboard
+            {loading ? "Logging in..." : "Login to Dashboard"}
           </button>
 
         </form>

@@ -5,6 +5,7 @@ require("dotenv").config();
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const adminAuthRoutes = require("./routes/adminAuthRoutes");
 
 const app = express();
 
@@ -18,11 +19,15 @@ app.use(
     credentials: true,
   })
 );
+
 app.use(express.json());
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+
+// Admin Authentication Routes
+app.use("/api/admin/auth", adminAuthRoutes);
 
 // Health Check API
 app.get("/", (req, res) => {
