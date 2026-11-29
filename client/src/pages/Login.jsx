@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API_URL from "../services/api";
@@ -41,6 +42,9 @@ function Login() {
 
       // Save logged-in user information
       localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Notify Header about login
+      window.dispatchEvent(new Event("userUpdated"));
 
       // Login successful
       navigate("/");
