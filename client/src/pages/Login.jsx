@@ -1,15 +1,54 @@
-
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import API_URL from "../services/api";
 import "./Login.css";
 
 function Login() {
-  const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    alert("Login functionality will be connected soon!");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      // Save authentication token
+      localStorage.setItem("token", data.token);
+
+      // Save logged-in user information
+      localStorage.setItem("user", JSON.stringify(data.user));
+
+      // Login successful
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -84,6 +123,13 @@ function Login() {
 
             <form onSubmit={handleSubmit} className="login-form">
 
+              {/* Error Message */}
+              {error && (
+                <div className="login-error-message">
+                  {error}
+                </div>
+              )}
+
               {/* Email */}
               <div className="login-field">
                 <label htmlFor="login-email">Email Address</label>
@@ -95,6 +141,8 @@ function Login() {
                     id="login-email"
                     type="email"
                     placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                   />
                 </div>
@@ -117,6 +165,8 @@ function Login() {
                     id="login-password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     required
                   />
 
@@ -137,8 +187,12 @@ function Login() {
               </label>
 
               {/* Login Button */}
-              <button type="submit" className="login-submit-button">
-                Login to Account
+              <button
+                type="submit"
+                className="login-submit-button"
+                disabled={loading}
+              >
+                {loading ? "Logging in..." : "Login to Account"}
                 <span>→</span>
               </button>
 

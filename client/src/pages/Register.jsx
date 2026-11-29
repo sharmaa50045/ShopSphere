@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import API_URL from "../services/api";
 import "./Register.css";
 
 function Register() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -16,29 +22,67 @@ function Register() {
 
   const [agreeTerms, setAgreeTerms] = useState(false);
 
+  // Handle Input Changes
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+
+    setError("");
   };
 
-  const handleSubmit = (e) => {
+  // Handle Registration
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
+    setError("");
+    setSuccess("");
+
+    // Password validation
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match!");
       return;
     }
 
+    // Terms validation
     if (!agreeTerms) {
-      alert("Please accept Terms & Conditions.");
+      setError("Please accept Terms & Conditions.");
       return;
     }
 
-    alert("Registration successful! Backend will be connected later.");
+    try {
+      setLoading(true);
 
-    console.log("Registration Data:", formData);
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed!");
+      }
+
+      setSuccess("Account created successfully! Redirecting to login...");
+
+      // Redirect to Login page
+      setTimeout(() => {
+        navigate("/login");
+      }, 1500);
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -102,6 +146,20 @@ function Register() {
           </div>
 
           <form onSubmit={handleSubmit} className="register-form">
+            {/* Error Message */}
+            {error && (
+              <div className="register-error-message">
+                {error}
+              </div>
+            )}
+
+            {/* Success Message */}
+            {success && (
+              <div className="register-success-message">
+                {success}
+              </div>
+            )}
+
             {/* Full Name */}
             <div className="register-input-group">
               <label htmlFor="name">Full Name</label>
@@ -175,7 +233,9 @@ function Register() {
 
             {/* Confirm Password */}
             <div className="register-input-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">
+                Confirm Password
+              </label>
 
               <div className="register-password-wrapper">
                 <input
@@ -218,12 +278,17 @@ function Register() {
             </div>
 
             {/* Submit */}
-            <button type="submit" className="register-submit-btn">
-              Create Account
-              <span>→</span>
+            <button
+              type="submit"
+              className="register-submit-btn"
+              disabled={loading}
+            >
+              {loading ? "Creating Account..." : "Create Account"}
+              {!loading && <span>→</span>}
             </button>
           </form>
 
+          {/* Login Link */}
           <div className="register-login-link">
             <p>
               Already have an account?{" "}
@@ -231,6 +296,7 @@ function Register() {
             </p>
           </div>
 
+          {/* Security */}
           <div className="register-security">
             <span>🔒</span>
             <p>Your information is protected and secure.</p>
