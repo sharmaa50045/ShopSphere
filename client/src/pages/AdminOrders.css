@@ -386,3 +386,168 @@
     padding: 16px 12px;
   }
 }
+/* =========================================
+   SHOPSPHERE ADMIN ORDERS - LAYOUT FIX
+   ADD THIS AT THE VERY END OF YOUR CSS FILE
+   ========================================= */
+
+.admin-orders-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SIDEBAR FIX */
+.admin-orders-page aside {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+
+  width: 260px !important;
+  min-width: 260px !important;
+  max-width: 260px !important;
+
+  height: 100vh !important;
+  overflow-y: auto !important;
+
+  z-index: 100 !important;
+}
+
+/* MAIN CONTENT FIX */
+.admin-orders-page main {
+  margin-left: 260px !important;
+  width: calc(100% - 260px) !important;
+  min-width: 0 !important;
+  min-height: 100vh !important;
+  overflow-x: hidden !important;
+}
+
+/* CONTENT CONTAINER FIX */
+.admin-orders-page main > div {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  padding: 28px 32px !important;
+}
+
+/* HEADER FIX */
+.admin-orders-page main > header {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* STATS GRID FIX */
+.admin-orders-page main > div > div:nth-child(3) {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  width: 100% !important;
+}
+
+/* ORDER CARD FIX */
+.admin-orders-page main > div > div:nth-child(4) {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+/* TABLE WRAPPER FIX */
+.admin-orders-page table {
+  width: 100% !important;
+  min-width: 1000px !important;
+}
+
+.admin-orders-page main > div > div:nth-child(4) {
+  overflow-x: auto !important;
+}
+
+/* REMOVE EXTRA NARROW WIDTHS */
+.admin-orders-page * {
+  box-sizing: border-box;
+}
+
+/* LARGE SCREENS */
+@media (min-width: 1440px) {
+  .admin-orders-page main > div {
+    padding: 32px 40px !important;
+  }
+
+  .admin-orders-page main > div > div:nth-child(3) {
+    gap: 24px !important;
+  }
+}
+
+/* LAPTOP */
+@media (max-width: 1200px) {
+  .admin-orders-page aside {
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+  }
+
+  .admin-orders-page main {
+    margin-left: 240px !important;
+    width: calc(100% - 240px) !important;
+  }
+
+  .admin-orders-page main > div {
+    padding: 24px !important;
+  }
+
+  .admin-orders-page main > div > div:nth-child(3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* TABLET */
+@media (max-width: 768px) {
+  .admin-orders-page aside {
+    width: 220px !important;
+    min-width: 220px !important;
+    max-width: 220px !important;
+  }
+
+  .admin-orders-page main {
+    margin-left: 220px !important;
+    width: calc(100% - 220px) !important;
+  }
+
+  .admin-orders-page main > div {
+    padding: 18px !important;
+  }
+
+  .admin-orders-page main > div > div:nth-child(3) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+/* SMALL MOBILE */
+@media (max-width: 600px) {
+  .admin-orders-page aside {
+    width: 75px !important;
+    min-width: 75px !important;
+    max-width: 75px !important;
+  }
+
+  .admin-orders-page main {
+    margin-left: 75px !important;
+    width: calc(100% - 75px) !important;
+  }
+
+  .admin-orders-page main > div {
+    padding: 12px !important;
+  }
+
+  .admin-orders-page main > div > div:nth-child(3) {
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-orders-page h1 {
+    font-size: 22px !important;
+  }
+
+  .admin-orders-page table {
+    min-width: 900px !important;
+  }
+}

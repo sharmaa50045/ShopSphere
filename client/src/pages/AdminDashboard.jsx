@@ -7,10 +7,13 @@ const AdminDashboard = () => {
   const orders = useSelector((state) => state.orders?.orders || []);
 
   // Logout
-  const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    navigate("/admin", { replace: true });
-  };
+ const handleLogout = () => {
+  localStorage.removeItem("adminToken");
+  localStorage.removeItem("adminUser");
+  localStorage.removeItem("adminAuth");
+
+  navigate("/admin", { replace: true });
+};
 
   const totalOrders = orders.length;
 
